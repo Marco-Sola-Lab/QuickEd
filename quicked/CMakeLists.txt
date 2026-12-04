@@ -43,9 +43,9 @@ target_include_directories(quicked_scalar PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}) # 
 if(NOT (WIN_CLANG OR MSVC))
     target_link_libraries(quicked_scalar PUBLIC m) # Link math library
 endif()
-if (NOT MSVC)
+if (QUICKED_X86 AND NOT MSVC)
     target_compile_options(quicked_scalar PRIVATE -mno-sse4.1 -mno-avx2) # Disable SSE4.1 and AVX2 for the scalar Python binding
-else()
+elseif (MSVC)
     target_compile_options(quicked_scalar PRIVATE /arch:SSE2) # Disable SSE4.1 and AVX2 for the scalar Python binding (SSE2 is the minimum supported by MSVC)
 endif()
 set_target_properties(quicked_scalar PROPERTIES EXCLUDE_FROM_ALL TRUE)
@@ -57,9 +57,9 @@ target_include_directories(quicked_simd PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}) # Li
 if(NOT (WIN_CLANG OR MSVC))
     target_link_libraries(quicked_simd PUBLIC m) # Link math library
 endif()
-if (NOT MSVC)
+if (QUICKED_X86 AND NOT MSVC)
     target_compile_options(quicked_simd PRIVATE -msse4.1 -mavx2) # Enable SSE4.1 and AVX2 for the SIMD Python binding
-else()
+elseif (MSVC)
     target_compile_options(quicked_simd PRIVATE /arch:AVX) # Enable SSE4.1 and AVX2 for the SIMD Python binding
 endif()
 set_target_properties(quicked_simd PROPERTIES EXCLUDE_FROM_ALL TRUE)
