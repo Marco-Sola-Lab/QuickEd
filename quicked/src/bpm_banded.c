@@ -356,15 +356,11 @@ void bpm_compute_matrix_banded_cutoff_score_avx(
     banded_matrix_t *const banded_matrix,
     banded_pattern_t *const banded_pattern,
     const char* text,
-    const int64_t text_length,
     const int64_t text_finish_pos)
 {
     // Pattern variables
     const uint64_t *PEQ = banded_pattern->PEQ;
-    // TODO: remove if necessary
-    const int64_t k_end = ABS(((int64_t)text_length) - (int64_t)(banded_pattern->pattern_length)) + 1;
-    const int64_t real_bandwidth = MAX(MAX(k_end, banded_matrix->cutoff_score), 65);
-    const int64_t effective_bandwidth_blocks = DIV_CEIL(real_bandwidth, BPM_W64_LENGTH) + 1;
+    const int64_t effective_bandwidth_blocks = banded_matrix->effective_bandwidth_blocks;
     const int64_t num_block_rows = DIV_CEIL(banded_pattern->pattern_length, BPM_W64_LENGTH);
 
     const uint64_t *const level_mask = banded_pattern->level_mask;
@@ -798,15 +794,11 @@ void bpm_compute_matrix_banded_cutoff_score(
     banded_matrix_t *const banded_matrix,
     banded_pattern_t *const banded_pattern,
     const char* text,
-    const int64_t text_length,
     const int64_t text_finish_pos)
 {
     // Pattern variables
     const uint64_t *PEQ = banded_pattern->PEQ;
-    // TODO: remove if necessary
-    const int64_t k_end = ABS(((int64_t)text_length) - (int64_t)(banded_pattern->pattern_length)) + 1;
-    const int64_t real_bandwidth = MAX(MAX(k_end, banded_matrix->cutoff_score), 65);
-    const int64_t effective_bandwidth_blocks = DIV_CEIL(real_bandwidth, BPM_W64_LENGTH) + 1;
+    const int64_t effective_bandwidth_blocks = banded_matrix->effective_bandwidth_blocks;
     const int64_t num_block_rows = DIV_CEIL(banded_pattern->pattern_length, BPM_W64_LENGTH);
 
     const uint64_t *const level_mask = banded_pattern->level_mask;
@@ -1055,13 +1047,13 @@ void banded_compute(
         #ifdef __AVX2__
         if (!force_scalar)
         {
-            bpm_compute_matrix_banded_cutoff_score_avx(banded_matrix, banded_pattern, text, text_length, text_finish_pos);
+            bpm_compute_matrix_banded_cutoff_score_avx(banded_matrix, banded_pattern, text, text_finish_pos);
         }
         else 
         #endif
         {
             UNUSED(force_scalar);
-            bpm_compute_matrix_banded_cutoff_score(banded_matrix, banded_pattern, text, text_length, text_finish_pos);
+            bpm_compute_matrix_banded_cutoff_score(banded_matrix, banded_pattern, text, text_finish_pos);
         }  
     }
     else
