@@ -12,6 +12,18 @@ set_tests_properties(test_empty PROPERTIES PASS_REGULAR_EXPRESSION "ERROR: Tried
 
 add_test(NAME test_nonDNA COMMAND $<TARGET_FILE:quicked_harness> "GATC" "GATO" 1)
 
+# Regression test for issue #12: the banded traceback read bits outside the band
+# and returned a suboptimal alignment (954 instead of 128).
+# Pattern: period of 65 'A' + 64 'C', 512 bases. Text: 64 'C' + first 448 bases of the pattern.
+string(REPEAT "A" 65 A65)
+string(REPEAT "C" 64 C64)
+string(REPEAT "A" 61 A61)
+string(REPEAT "C" 60 C60)
+string(REPEAT "${A65}${C64}" 3 PERIODS)
+set(BAND_EDGE_PATTERN "${PERIODS}${A65}${C60}")
+set(BAND_EDGE_TEXT "${C64}${PERIODS}${A61}")
+add_test(NAME test_banded_traceback_band_edge COMMAND $<TARGET_FILE:quicked_harness> "${BAND_EDGE_PATTERN}" "${BAND_EDGE_TEXT}" 128)
+
 if(UNIX)
     set(RANDOM_TEST_SCRIPT ${CMAKE_CURRENT_SOURCE_DIR}/random_test.sh)
 
