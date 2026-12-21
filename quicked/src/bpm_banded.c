@@ -1001,16 +1001,16 @@ void banded_backtrace_matrix_cutoff(
         const int64_t block_v_r = effective_v_r / BPM_W64_LENGTH;
         const int64_t bdp_idx = BPM_PATTERN_BDP_IDX(h, num_words64, block_v);
         const int64_t bdp_idx_r = BPM_PATTERN_BDP_IDX(h + 1, num_words64, block_v_r);
-        const uint64_t mask = 1ULL << (effective_v % BPM_W64_LENGTH);
-        const uint64_t mask_r = 1ULL << (effective_v_r % BPM_W64_LENGTH);
 
         // CIGAR operation Test
-        if (Pv[bdp_idx_r] & mask_r)
+        if (effective_v_r >= 0 && block_v_r < effective_bandwidth_blocks &&
+            (Pv[bdp_idx_r] & (1ULL << (effective_v_r % BPM_W64_LENGTH))))
         {
             operations[op_sentinel--] = 'D';
             --v;
         }
-        else if (Mv[(bdp_idx)] & mask)
+        else if (effective_v >= 0 && block_v < effective_bandwidth_blocks &&
+                 (Mv[bdp_idx] & (1ULL << (effective_v % BPM_W64_LENGTH))))
         {
             operations[op_sentinel--] = 'I';
             --h;
